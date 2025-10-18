@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linear Algebra Practice</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f8f9fa;
+    margin: 2rem;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .question-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    max-width: 600px;
+    margin: auto;
+  }
+
+  .option {
+    display: block;
+    margin: 0.5rem 0;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    background: #007bff;
+    color: #fff;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: #0056b3;
+  }
+
+  #result {
+    margin-top: 1rem;
+    font-weight: bold;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <h1>Linear Algebra Practice</h1>
+  <div class="question-box">
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+    <button onclick="submitAnswer()">Submit</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+let currentQuestion = null;
+
+// Load a random question from the backend
+async function loadQuestion() {
+  try {
+    const res = await fetch("http://localhost:8000/question");
+    if (!res.ok) throw new Error("Failed to fetch question");
+    const data = await res.json();
+    currentQuestion = data;
+
+    document.getElementById("question").innerText = data.question;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    data.options.forEach((opt, i) => {
+      const label = document.createElement("label");
+      label.classList.add("option");
+      label.innerHTML = `
+        <input type="radio" name="answer" value="${i}"> ${opt}
+      `;
+      optionsDiv.appendChild(label);
+    });
+
+    document.getElementById("result").innerText = "";
+  } catch (err) {
+    document.getElementById("question").innerText = "⚠️ Unable to load question.";
+    console.error(err);
+  }
+}
+
+// Submit the selected answer
+async function submitAnswer() {
+  const selected = document.querySelector('input[name="answer"]:checked');
+  if (!selected) {
+    alert("Please select an answer!");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:8000/answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question_index: currentQuestion.index,
+        selected: parseInt(selected.value)
+      })
+    });
+    if (!res.ok) throw new Error("Failed to check answer");
+    const data = await res.json();
+
+    document.getElementById("result").innerText = data.correct
+      ? "✅ Correct!"
+      : `❌ Incorrect. Explanation: ${data.explanation}`;
+  } catch (err) {
+    document.getElementById("result").innerText = "⚠️ Error checking answer.";
+    console.error(err);
+  }
+}
+
+// Initialize
+loadQuestion();
+</script>
+</body>
+</html>
