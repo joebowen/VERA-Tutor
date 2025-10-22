@@ -30,25 +30,18 @@ if not POE_BOT_HANDLE:
 # ---------------------------------------------------------------------
 # 2️⃣ Initialize Poe client
 # ---------------------------------------------------------------------
-try:
-    from poe_api_wrapper import PoeApi
-except ImportError:
-    raise ImportError(
-        "Package 'poe-api-wrapper' not found. "
-        "Install it with: pip install poe-api-wrapper==1.1.5"
-    )
+from poe_api_wrapper import PoeApi
 
-# Build cookies dictionary
-cookies = {"p-b": POE_PB}
+# Build a single string from your cookie values
 if POE_PLAT:
-    cookies["p-lat"] = POE_PLAT  # include only if present
+    cookie_string = f"p-b={POE_PB}; p-lat={POE_PLAT}"
+else:
+    cookie_string = f"p-b={POE_PB}"
 
-# Create Poe API client
 try:
-    client = PoeApi(cookies=cookies)
+    client = PoeApi(cookie_string)   # <‑‑ pass one string, not a dict
 except Exception as e:
     raise RuntimeError(f"Error creating Poe client: {e}")
-
 # ---------------------------------------------------------------------
 # 3️⃣ Initialize FastAPI
 # ---------------------------------------------------------------------
